@@ -41,7 +41,71 @@
     body {
       background-color: #192231;
       color: #FFFFFF;
-      overflow-x: hidden;
+      overflow-x: clip;
+    }
+    /* 6-Card Real Fanned Floating Glass Hero Deck (videoframe_4325 style) + RedSun 3D Scroll Zoom-In */
+    @keyframes orbFloatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -16px, 0) scale(1.06); }
+    }
+    .hero-glass-orb {
+      animation: orbFloatSlow 9s ease-in-out infinite;
+    }
+    .hero-scroll-track {
+      position: relative;
+      height: 460vh;
+    }
+    @media (max-width: 639px) {
+      .hero-scroll-track {
+        height: 360vh;
+      }
+    }
+    .hero-sticky-viewport {
+      position: sticky !important;
+      top: 88px;
+      min-height: 76vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+      overflow: visible;
+    }
+    @media (max-width: 639px) {
+      .hero-sticky-viewport {
+        top: 72px;
+        min-height: 68vh;
+      }
+    }
+    #heroDeckRig {
+      transform-origin: center center;
+      will-change: transform, opacity;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .hero-deck-card {
+      transform-origin: center center;
+      will-change: transform, opacity, filter;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, filter 0.2s ease;
+    }
+    .hero-card-thumb {
+      transition: filter 0.45s ease, transform 0.45s ease;
+    }
+    .hero-card-media.is-video-bg .hero-card-thumb {
+      filter: blur(18px) brightness(0.75) saturate(1.15);
+      transform: scale(1.12);
+    }
+    .hero-glass-frame {
+      background:
+        radial-gradient(120% 85% at 14% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 52%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(152, 135, 143, 0.12) 32%, rgba(73, 78, 107, 0.22) 66%, rgba(25, 34, 49, 0.52) 100%);
+      backdrop-filter: blur(30px) saturate(195%) brightness(1.07);
+      -webkit-backdrop-filter: blur(30px) saturate(195%) brightness(1.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.30);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.50),
+        inset 1px 0 0 rgba(255, 255, 255, 0.20),
+        inset 0 -1px 0 rgba(152, 94, 109, 0.28),
+        0 36px 84px -22px rgba(6, 10, 18, 0.90),
+        0 12px 32px -12px rgba(73, 78, 107, 0.40);
     }
     /* Liquid Glass System (Evening #192231 / Stormy #494E6B / Sunset #985E6D / Cloud #98878F) */
     .pill-nav {
@@ -163,12 +227,21 @@
       100% { background-position: 0% 50%; }
     }
     .shimmer-text {
-      background: linear-gradient(90deg, #FFFFFF 0%, #98878F 38%, #985E6D 72%, #FFFFFF 100%);
+      background: linear-gradient(90deg, #FFFFFF 0%, #DCE3F0 45%, #FFFFFF 100%);
       background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       animation: shimmerFlow 8s ease-in-out infinite;
+    }
+    /* Pure white text everywhere pink/mauve text appeared over dark surfaces */
+    .text-coral,
+    .text-orchid,
+    .hover\:text-coral:hover,
+    .hover\:text-orchid:hover,
+    .group:hover .group-hover\:text-coral,
+    .group:hover .group-hover\:text-orchid {
+      color: #FFFFFF !important;
     }
     /* Scroll Reveal Motion */
     .reveal-el {
@@ -395,18 +468,12 @@
 
         <!-- Centered Action Buttons -->
         <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
-          <button id="heroPlayCurrentBtn" type="button" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-coral hover:bg-[#ad6e7e] text-white text-sm font-semibold shadow-xl shadow-coral/35 transition-all hover:scale-[1.02]">
-            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-            <span>Watch Featured Reel</span>
-          </button>
+
           <a href="#work" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full glass-panel hover:border-orchid/60 text-white text-sm font-medium transition-all">
             <span>Explore Work</span>
             <i data-lucide="arrow-down" class="w-4 h-4 text-orchid"></i>
           </a>
-          <button id="openReelBtn" type="button" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/20 text-white text-sm font-light transition-colors">
-            <i data-lucide="film" class="w-4 h-4 text-orchid"></i>
-            <span>Chapters</span>
-          </button>
+
         </div>
 
         <!-- Compact Verified Highlights Row -->
@@ -445,59 +512,26 @@
         </div>
       </div>
 
-      <!-- Interactive Featured Stage Preview Card -->
-      <div class="max-w-5xl mx-auto mt-12 reveal-el">
-        <div id="heroStageCard" class="glare-card rounded-3xl overflow-hidden glass-panel shadow-2xl">
-          <div id="heroStageMedia" class="relative aspect-video overflow-hidden bg-aubergineDeep">
-            <img id="heroStageImg" src="" referrerpolicy="no-referrer" alt="Featured showcase frame" class="w-full h-full object-cover transition-all duration-500" />
-            <div id="heroHoverPlayer" class="hidden absolute inset-0 z-10 bg-black pointer-events-none overflow-hidden opacity-0 transition-opacity duration-700"></div>
-            <div class="hover-fade-overlay absolute inset-0 z-20 bg-gradient-to-t from-aubergineDeep/95 via-aubergine/35 to-transparent"></div>
-
-            <!-- Chapter Ring Counter (visible on hover) -->
-            <div class="hover-fade-overlay absolute top-4 right-4 z-20 w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-white/35 bg-aubergine/70 backdrop-blur-md flex flex-col items-center justify-center">
-              <span id="heroChapterNum" class="text-lg sm:text-xl font-bold text-white leading-none">01</span>
-              <span class="text-[10px] font-light text-white/70">/ 06</span>
-            </div>
-
-            <!-- Bottom Overlay Details (visible on hover) + Always-Visible Arrows -->
-            <div class="absolute inset-x-0 bottom-0 z-30 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pointer-events-none">
-              <div class="hover-fade-overlay allow-click max-w-xl">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span id="heroStageCat" class="px-2.5 py-0.5 rounded-full bg-orchid/30 border border-orchid/50 text-white"></span>
-                  <span id="heroStageYear" class="font-light text-white/80"></span>
-                  <span id="heroStageDriveBadge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-white/90 text-[11px] font-light"></span>
-                </div>
-                <h2 id="heroStageTitle" class="mt-2 text-xl sm:text-2xl font-bold text-white"></h2>
-                <p id="heroStageDesc" class="hidden"></p>
-                <button id="heroStagePlayOverlay" type="button" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-coral hover:bg-[#ad6e7e] text-white text-xs font-medium transition-colors">
-                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-                  <span>Full Details &amp; Theater</span>
-                </button>
-              </div>
-              <div class="flex items-center gap-2 shrink-0 pointer-events-auto">
-                <button id="heroMuteBtn" type="button" aria-label="Toggle video sound" class="inline-flex items-center gap-1.5 px-3.5 h-10 rounded-full border border-white/30 bg-aubergine/75 hover:bg-coral text-white text-xs font-medium backdrop-blur-md transition-colors">
-                  <i id="heroMuteIcon" data-lucide="volume-x" class="w-4 h-4"></i>
-                  <span id="heroMuteLabel">Unmute</span>
-                </button>
-                <button id="heroPrevBtn" type="button" aria-label="Previous showcase chapter" class="w-10 h-10 rounded-full border border-white/30 bg-aubergine/65 hover:bg-coral text-white flex items-center justify-center transition-colors">
-                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                </button>
-                <button id="heroNextBtn" type="button" aria-label="Next showcase chapter" class="w-10 h-10 rounded-full border border-white/30 bg-aubergine/65 hover:bg-coral text-white flex items-center justify-center transition-colors">
-                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
+      <!-- 6-Card Real Fanned Floating Glass Hero Video Deck (Exact 16:9, RedSun 3D Zoom-In + All 6 Videos Overlap & Fan) -->
+      <div id="heroScrollTrack" class="hero-scroll-track max-w-3xl mx-auto mt-12 px-2 sm:px-6">
+        <div id="heroZoomWrap" class="hero-sticky-viewport sticky">
+          <!-- Floating Ambient Glassmorphism Orbs Behind the Fanned Deck -->
+          <div class="pointer-events-none absolute -inset-8 overflow-visible z-0" aria-hidden="true">
+            <div class="hero-glass-orb absolute -top-6 -left-6 w-48 h-48 sm:w-72 sm:h-72 rounded-full blur-3xl opacity-55" style="background: radial-gradient(circle, rgba(152, 94, 109, 0.72) 0%, rgba(152, 94, 109, 0) 70%);"></div>
+            <div class="hero-glass-orb absolute top-14 -right-6 w-56 h-56 sm:w-80 sm:h-80 rounded-full blur-3xl opacity-60" style="background: radial-gradient(circle, rgba(73, 78, 107, 0.85) 0%, rgba(73, 78, 107, 0) 70%); animation-delay: -3.5s;"></div>
+            <div class="hero-glass-orb absolute -bottom-8 left-1/3 w-44 h-44 sm:w-64 sm:h-64 rounded-full blur-3xl opacity-40" style="background: radial-gradient(circle, rgba(152, 135, 143, 0.65) 0%, rgba(152, 135, 143, 0) 70%); animation-delay: -6s;"></div>
           </div>
-          <!-- Chapter Scrubber Bar -->
-          <div id="heroScrubber" class="px-5 py-3 bg-aubergineDeep/80 border-t border-white/10 grid grid-cols-6 gap-2.5" aria-label="Showcase chapters">
-            <!-- Populated dynamically -->
+
+          <!-- 3D Zoom-In Rig holding all 6 real fanned floating glass video cards -->
+          <div id="heroDeckRig" class="relative z-10 w-full">
+            <div id="heroDeckStack" class="relative"></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Selected Work & Direct Playback Gallery -->
-    <section id="work" class="py-16 sm:py-24 border-t border-white/10">
+    <section id="work" class="relative z-20 py-16 sm:py-24 border-t border-white/10">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal-el">
           <div>
@@ -572,6 +606,7 @@
                   <li>B2B/B2C marketing promos, product &amp; website videos, and promotional reels.</li>
                   <li>Podcasts, teasers, opening intros, trailers, motion graphics &amp; sound design.</li>
                   <li>Generative AI video, voice &amp; music workflows plus short-form repurposing.</li>
+                  <li>Scriptwriting &amp; concept development for marketing promos.</li>
                 </ul>
               </article>
             </div>
@@ -1025,6 +1060,7 @@
                 <li>Produce podcasts, podcast teasers, opening intros, trailers and promotional content for digital platforms.</li>
                 <li>Use Generative AI tools for video creation, visual development, AI voice and music in creative production workflows.</li>
                 <li>Repurpose existing content into short-form videos and platform-specific promotional assets.</li>
+                <li>Scriptwriting &amp; concept development for marketing promos.</li>
               </ul>
             </div>
             <div>
@@ -1581,7 +1617,7 @@
         return {
           type: 'vimeo',
           fileId: vid,
-          embedUrl: `https://player.vimeo.com/video/${vid}?autoplay=1&muted=1&loop=0&autopause=0&playsinline=1&title=0&byline=0&portrait=0${hash}`,
+          embedUrl: `https://player.vimeo.com/video/${vid}?autoplay=1&muted=1&loop=0&autopause=0&playsinline=1&controls=0&unmute_button=0&vimeo_logo=0&badge=0&title=0&byline=0&portrait=0${hash}`,
           theaterUrl: `https://player.vimeo.com/video/${vid}?autoplay=1&muted=0&autopause=0&playsinline=1&title=0&byline=0&portrait=0${hash}`,
           originalUrl: `https://vimeo.com/${vid}`
         };
@@ -1643,45 +1679,79 @@
     }
 
     function renderHeroStage() {
+      const stack = document.getElementById('heroDeckStack');
+      if (!stack) return;
       const featured = PROJECTS.slice(0, 6);
-      const p = featured[activeHeroIdx] || featured[0];
-      const heroImg = document.getElementById('heroStageImg');
-      heroImg.style.opacity = '1';
-      heroImg.dataset.errStep = '0';
-      heroImg.onerror = () => handleThumbError(heroImg, p.videoUrl);
-      heroImg.src = getVideoThumb(p);
-      heroImg.alt = p.title;
-      document.getElementById('heroChapterNum').textContent = String(activeHeroIdx + 1).padStart(2, '0');
-      document.getElementById('heroStageCat').textContent = p.categoryLabel;
-      document.getElementById('heroStageYear').textContent = p.year;
-      document.getElementById('heroStageTitle').textContent = p.title;
-      document.getElementById('heroStageDesc').textContent = p.summary;
-      document.getElementById('heroStageDriveBadge').textContent = p.videoUrl ? 'Direct Playback Ready' : 'Ready for Drive Link';
-
-      const scrubber = document.getElementById('heroScrubber');
-      scrubber.innerHTML = featured.map((item, idx) => {
-        const isActive = idx === activeHeroIdx;
+      stack.innerHTML = featured.map((p, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        const posClass = idx === 0 ? 'relative' : 'absolute inset-0';
+        const scrubberHtml = featured.map((item, sIdx) => {
+          const isCurrent = sIdx === idx;
+          return `
+            <button type="button" data-hero-idx="${sIdx}" aria-label="Chapter ${sIdx + 1}: ${item.title}" class="hero-scrub-btn group text-left">
+              <span class="block h-1.5 rounded-full transition-all ${isCurrent ? 'bg-coral' : 'bg-white/25 group-hover:bg-white/60'}"></span>
+              <span class="block mt-1 text-[10px] ${isCurrent ? 'text-white font-semibold' : 'text-white/55 font-light'} truncate">${String(sIdx + 1).padStart(2, '0')}</span>
+            </button>
+          `;
+        }).join('');
         return `
-          <button type="button" data-hero-idx="${idx}" aria-label="Chapter ${idx + 1}: ${item.title}" class="hero-scrub-btn group text-left">
-            <span class="block h-1.5 rounded-full transition-all ${isActive ? 'bg-coral' : 'bg-white/25 group-hover:bg-orchid/70'}"></span>
-            <span class="block mt-1 text-[10px] ${isActive ? 'text-white font-semibold' : 'text-white/55 font-light'} truncate">
-              ${String(idx + 1).padStart(2, '0')}
-            </span>
-          </button>
+          <div class="hero-deck-card ${posClass}" data-deck-idx="${idx}" style="z-index: ${10 + idx}; ${idx > 0 ? 'opacity: 0; pointer-events: none; transform: translate3d(0, 115%, 0) rotate(8deg) scale(0.9);' : ''}">
+            <div class="hero-glass-frame rounded-[26px] sm:rounded-[34px] p-2 sm:p-3">
+              <div class="rounded-[20px] sm:rounded-[26px] overflow-hidden border border-white/20 bg-aubergineDeep/90">
+                <div class="hero-card-media relative aspect-video overflow-hidden bg-aubergineDeep" data-hero-media-idx="${idx}">
+                  <img src="${getVideoThumb(p)}" referrerpolicy="no-referrer" alt="${p.title}" data-video-url="${p.videoUrl}" class="hero-card-thumb w-full h-full object-cover transition-all duration-300" />
+                  <div class="hero-card-player hidden absolute inset-0 z-10 bg-transparent pointer-events-none overflow-hidden opacity-0 transition-opacity duration-300"></div>
+                  <div class="hover-fade-overlay absolute inset-0 z-20 bg-gradient-to-t from-aubergineDeep/90 via-aubergine/25 to-transparent"></div>
+
+                  <!-- Chapter Ring Counter (visible on hover/tap, scaled down on mobile) -->
+                  <div class="hover-fade-overlay absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-20 w-9 h-9 sm:w-14 sm:h-14 rounded-full border border-white/35 bg-aubergine/70 backdrop-blur-md flex flex-col items-center justify-center">
+                    <span class="text-xs sm:text-lg font-bold text-white leading-none">${num}</span>
+                    <span class="text-[8px] sm:text-[10px] font-light text-white/70">/ 06</span>
+                  </div>
+
+                  <!-- Bottom Overlay Details (visible on hover/tap) + Compact Proportional Controls -->
+                  <div class="absolute inset-x-0 bottom-0 z-30 p-2.5 sm:p-6 flex flex-row items-end justify-between gap-2 sm:gap-4 pointer-events-none">
+                    <div class="hover-fade-overlay allow-click min-w-0 flex-1 max-w-md">
+                      <div class="hidden sm:flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2.5 py-0.5 rounded-full bg-orchid/30 border border-orchid/50 text-white">${p.categoryLabel}</span>
+                        <span class="font-light text-white/80">${p.year}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white/90 text-[11px] font-light">${p.videoUrl ? 'Direct Playback Ready' : 'Ready for Drive Link'}</span>
+                      </div>
+                      <h2 class="sm:mt-1.5 text-xs sm:text-xl font-bold text-white truncate sm:whitespace-normal leading-tight">${p.title}</h2>
+                      <button type="button" data-open-project-id="${p.id}" class="hero-open-theater-btn mt-1.5 sm:mt-2.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 sm:px-3.5 sm:py-1.5 rounded-full bg-coral hover:bg-[#ad6e7e] text-white text-[10px] sm:text-xs font-medium transition-colors">
+                        <i data-lucide="maximize-2" class="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5"></i>
+                        <span>Full Details &amp; Theater</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
         `;
       }).join('');
+
+      stack.querySelectorAll('.hero-card-thumb').forEach((img) => {
+        img.addEventListener('error', () => handleThumbError(img, img.dataset.videoUrl));
+      });
+      stack.querySelectorAll('.hero-card-media').forEach((media) => {
+        media.addEventListener('mouseenter', () => media.classList.add('is-hover-details'));
+        media.addEventListener('mouseleave', () => media.classList.remove('is-hover-details'));
+      });
+      if (window.lucide) window.lucide.createIcons();
     }
 
-    function renderProjects() {
-      const grid = document.getElementById('projectsGrid');
-      const countLabel = document.getElementById('projectCountLabel');
-      const filtered = activeFilter === 'all'
-        ? PROJECTS
-        : PROJECTS.filter((p) => p.category === activeFilter);
+    const WORK_SECTIONS = [
+      { key: 'brand-ai', label: 'Brand & AI' },
+      { key: 'commercial', label: 'B2B / B2C & Promos' },
+      { key: 'podcasts', label: 'Podcasts & Interviews' },
+      { key: 'narrative', label: 'Trailers & Narrative' },
+      { key: 'experimental', label: 'Animation' }
+    ];
 
-      countLabel.textContent = `Showing ${filtered.length} of ${PROJECTS.length} videos`;
-
-      grid.innerHTML = filtered.map((p) => `
+    function buildProjectCardHTML(p) {
+      return `
         <article data-project-id="${p.id}" tabindex="0" role="button" aria-label="Play and inspect ${p.title}" class="project-card glare-card group rounded-3xl overflow-hidden glass-panel cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-orchid">
           <div class="relative aspect-video overflow-hidden bg-gradient-to-br from-slateBlue/70 via-aubergine to-aubergineDeep">
             <img src="${getVideoThumb(p)}" alt="${p.title}" loading="lazy" referrerpolicy="no-referrer" data-video-url="${p.videoUrl}" class="video-thumb-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -1713,7 +1783,24 @@
             </div>
           </div>
         </article>
-      `).join('');
+      `;
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projectsGrid');
+      const countLabel = document.getElementById('projectCountLabel');
+      const sectionOrder = WORK_SECTIONS.map((s) => s.key);
+      const ordered = activeFilter === 'all'
+        ? [...PROJECTS].sort((a, b) => {
+            const ia = sectionOrder.indexOf(a.category);
+            const ib = sectionOrder.indexOf(b.category);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+          })
+        : PROJECTS.filter((p) => p.category === activeFilter);
+
+      countLabel.textContent = `Showing ${ordered.length} of ${PROJECTS.length} videos`;
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+      grid.innerHTML = ordered.map(buildProjectCardHTML).join('');
 
       grid.querySelectorAll('.video-thumb-img').forEach((img) => {
         img.addEventListener('error', () => handleThumbError(img, img.dataset.videoUrl));
@@ -2129,38 +2216,60 @@
         });
       });
 
-      // Top featured preview: autoplay in viewport, working Unmute/Mute button via Vimeo SDK, and auto-advance when video finishes
+      // 6-Card Real Fanned Floating Glass Hero Deck: RedSun 3D Zoom-In + All 6 Cards Overlap & Fan + Autoplay
       let heroStageInView = false;
       let heroLoadedVideoId = '';
+      let heroActivePlayerEl = null;
       let heroVimeoPlayer = null;
       let heroVideoEl = null;
       let heroMuted = true;
-      const heroStageMedia = document.getElementById('heroStageMedia');
-      const heroHoverPlayer = document.getElementById('heroHoverPlayer');
-      const heroMuteBtn = document.getElementById('heroMuteBtn');
+      const heroScrollTrack = document.getElementById('heroScrollTrack');
+      const heroDeckRig = document.getElementById('heroDeckRig');
+      const heroDeckStack = document.getElementById('heroDeckStack');
 
       function updateMuteButtonUI() {
-        const icon = document.getElementById('heroMuteIcon');
-        const label = document.getElementById('heroMuteLabel');
-        if (label) label.textContent = heroMuted ? 'Unmute' : 'Mute';
-        if (icon) {
-          icon.setAttribute('data-lucide', heroMuted ? 'volume-x' : 'volume-2');
-          if (window.lucide) window.lucide.createIcons();
-        }
+        document.querySelectorAll('.hero-mute-btn').forEach((btn) => {
+          const icon = btn.querySelector('.hero-mute-icon');
+          const label = btn.querySelector('.hero-mute-label');
+          if (icon) icon.setAttribute('data-lucide', heroMuted ? 'volume-x' : 'volume-2');
+          if (label) label.textContent = heroMuted ? 'Unmute' : 'Mute';
+          btn.classList.toggle('bg-coral', !heroMuted);
+          btn.classList.toggle('bg-aubergine/75', heroMuted);
+        });
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function scrollToHeroChapter(targetIdx) {
+        if (!heroScrollTrack) return;
+        const stickyWrap = document.getElementById('heroZoomWrap');
+        const stickyH = stickyWrap ? stickyWrap.offsetHeight : 560;
+        const stickyTopOffset = window.innerWidth < 640 ? 72 : 88;
+        const maxScroll = Math.max(1, heroScrollTrack.offsetHeight - stickyH);
+        const trackTopDoc = window.scrollY + heroScrollTrack.getBoundingClientRect().top;
+        // Center of each card's dwell window (0..5)
+        const targetFrac = targetIdx / 5;
+        const destY = trackTopDoc - stickyTopOffset + targetFrac * maxScroll;
+        window.scrollTo({ top: Math.max(0, destY), behavior: 'smooth' });
       }
 
       function advanceHeroVideo() {
-        activeHeroIdx = (activeHeroIdx + 1) % 6;
-        renderHeroStage();
-        syncHeroAutoplay(true);
+        const nextIdx = (activeHeroIdx + 1) % 6;
+        scrollToHeroChapter(nextIdx);
       }
 
       function applyHeroMuteState() {
         if (heroVimeoPlayer) {
-          heroVimeoPlayer.setMuted(heroMuted).catch(() => {});
-          if (!heroMuted) {
-            heroVimeoPlayer.setVolume(1).catch(() => {});
-            heroVimeoPlayer.play().catch(() => {});
+          if (heroMuted) {
+            heroVimeoPlayer.setMuted(true).catch(() => {});
+            heroVimeoPlayer.setVolume(0).catch(() => {});
+          } else {
+            heroVimeoPlayer.setMuted(false)
+              .then(() => heroVimeoPlayer.setVolume(1))
+              .then(() => heroVimeoPlayer.play().catch(() => {}))
+              .catch(() => {
+                heroMuted = true;
+                updateMuteButtonUI();
+              });
           }
         }
         if (heroVideoEl) {
@@ -2170,41 +2279,42 @@
         updateMuteButtonUI();
       }
 
-      if (heroMuteBtn) {
-        heroMuteBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          heroMuted = !heroMuted;
-          applyHeroMuteState();
-        });
-      }
-
-      function syncHeroAutoplay(forceReload) {
-        if (!heroHoverPlayer) return;
-        const featured = PROJECTS.slice(0, 6);
-        const p = featured[activeHeroIdx] || featured[0];
-        if (!heroStageInView || !p || !p.videoUrl) {
-          if (heroVimeoPlayer) {
-            try { heroVimeoPlayer.destroy(); } catch (e) {}
-            heroVimeoPlayer = null;
-          }
-          heroVideoEl = null;
-          heroHoverPlayer.innerHTML = '';
-          heroHoverPlayer.classList.add('hidden');
-          heroLoadedVideoId = '';
-          return;
-        }
-        if (!forceReload && heroLoadedVideoId === p.id) return;
-        const parsed = parseVideoSource(p.videoUrl);
-        if (!parsed) return;
-
+      function clearActiveHeroPlayer() {
+        if (window._heroRevealTimer) clearTimeout(window._heroRevealTimer);
         if (heroVimeoPlayer) {
           try { heroVimeoPlayer.destroy(); } catch (e) {}
           heroVimeoPlayer = null;
         }
         heroVideoEl = null;
+        document.querySelectorAll('.hero-card-player').forEach((el) => {
+          el.innerHTML = '';
+          el.classList.add('hidden', 'opacity-0');
+          el.classList.remove('opacity-100');
+        });
+        document.querySelectorAll('.hero-card-media.is-video-bg').forEach((m) => m.classList.remove('is-video-bg'));
+        heroActivePlayerEl = null;
+        heroLoadedVideoId = '';
+      }
+
+      function syncHeroAutoplay(forceReload) {
+        const featured = PROJECTS.slice(0, 6);
+        const p = featured[activeHeroIdx] || featured[0];
+        const card = document.querySelector(`.hero-deck-card[data-deck-idx="${activeHeroIdx}"]`);
+        const playerSlot = card ? card.querySelector('.hero-card-player') : null;
+
+        if (!heroStageInView || !p || !p.videoUrl || !playerSlot) {
+          clearActiveHeroPlayer();
+          return;
+        }
+        if (!forceReload && heroLoadedVideoId === p.id && heroActivePlayerEl === playerSlot) return;
+
+        const parsed = parseVideoSource(p.videoUrl);
+        if (!parsed) return;
+
+        clearActiveHeroPlayer();
+        heroActivePlayerEl = playerSlot;
 
         if (parsed.type === 'direct') {
-          heroHoverPlayer.innerHTML = '';
           const vid = document.createElement('video');
           vid.autoplay = true;
           vid.muted = heroMuted;
@@ -2212,11 +2322,12 @@
           vid.className = 'w-full h-full object-cover';
           vid.src = parsed.embedUrl;
           vid.addEventListener('ended', advanceHeroVideo);
-          heroHoverPlayer.appendChild(vid);
+          playerSlot.appendChild(vid);
           heroVideoEl = vid;
           vid.play().catch(() => {});
+          playerSlot.classList.remove('opacity-0');
+          playerSlot.classList.add('opacity-100');
         } else if (parsed.type === 'drive') {
-          heroHoverPlayer.innerHTML = '';
           const vid = document.createElement('video');
           vid.autoplay = true;
           vid.muted = heroMuted;
@@ -2226,62 +2337,51 @@
           vid.addEventListener('ended', advanceHeroVideo);
           vid.addEventListener('error', () => {
             heroVideoEl = null;
-            heroHoverPlayer.innerHTML = `<iframe src="${parsed.embedUrl}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen title="${p.title}"></iframe>`;
+            playerSlot.innerHTML = `<iframe src="${parsed.embedUrl}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen title="${p.title}"></iframe>`;
           }, { once: true });
-          heroHoverPlayer.appendChild(vid);
+          playerSlot.appendChild(vid);
           heroVideoEl = vid;
           vid.play().catch(() => {});
+          playerSlot.classList.remove('opacity-0');
+          playerSlot.classList.add('opacity-100');
         } else if (parsed.type === 'vimeo') {
-          heroHoverPlayer.classList.remove('opacity-100');
-          heroHoverPlayer.classList.add('opacity-0');
-          heroHoverPlayer.innerHTML = `<iframe src="${parsed.embedUrl}" style="position:absolute;left:0;width:100%;top:-104px;height:calc(100% + 208px);border:0;" class="pointer-events-none" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${p.title}"></iframe>`;
-          if (window._heroRevealTimer) clearTimeout(window._heroRevealTimer);
-          const iframeEl = heroHoverPlayer.querySelector('iframe');
+          playerSlot.classList.remove('opacity-100');
+          playerSlot.classList.add('opacity-0');
+          playerSlot.innerHTML = `<iframe src="${parsed.embedUrl}" style="position:absolute;left:0;width:100%;top:-104px;height:calc(100% + 208px);border:0;" class="pointer-events-none" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${p.title}"></iframe>`;
+          const iframeEl = playerSlot.querySelector('iframe');
           const targetId = p.id;
           let currentPlayer = null;
-          let revealStarted = false;
           let revealed = false;
           const revealNow = () => {
             if (revealed || heroLoadedVideoId !== targetId) return;
             revealed = true;
-            heroHoverPlayer.classList.remove('opacity-0');
-            heroHoverPlayer.classList.add('opacity-100');
-          };
-          const showFromStart = () => {
-            if (revealStarted || heroLoadedVideoId !== targetId) return;
-            revealStarted = true;
-            // Guaranteed reveal cap so the video can never stay hidden if Vimeo SDK stalls
-            setTimeout(revealNow, 450);
-            if (currentPlayer) {
-              currentPlayer.setCurrentTime(0)
-                .then(() => {
-                  if (heroMuted) return currentPlayer.setMuted(true).catch(() => {});
-                })
-                .then(() => currentPlayer.play().catch(() => {}))
-                .then(() => setTimeout(revealNow, 120))
-                .catch(revealNow);
-            } else {
-              revealNow();
-            }
+            const mediaBox = playerSlot.closest('.hero-card-media');
+            if (mediaBox) mediaBox.classList.add('is-video-bg');
+            playerSlot.classList.remove('opacity-0');
+            playerSlot.classList.add('opacity-100');
           };
           const scheduleCleanReveal = (delayMs) => {
-            if (revealStarted) return;
+            if (revealed) return;
             if (window._heroRevealTimer) clearTimeout(window._heroRevealTimer);
-            window._heroRevealTimer = setTimeout(showFromStart, delayMs);
+            window._heroRevealTimer = setTimeout(revealNow, delayMs);
           };
           if (iframeEl) {
-            iframeEl.addEventListener('load', () => scheduleCleanReveal(2200), { once: true });
+            // Keep thumbnail visible until Vimeo actually paints real video frames (zero black flash)
             if (window.Vimeo && window.Vimeo.Player) {
               try {
                 currentPlayer = new window.Vimeo.Player(iframeEl);
                 heroVimeoPlayer = currentPlayer;
                 currentPlayer.on('ended', advanceHeroVideo);
-                let playTriggered = false;
-                currentPlayer.on('playing', () => {
-                  if (!playTriggered) {
-                    playTriggered = true;
-                    scheduleCleanReveal(2100);
+                let framePainted = false;
+                const onFirstFrame = () => {
+                  if (!framePainted) {
+                    framePainted = true;
+                    scheduleCleanReveal(300);
                   }
+                };
+                currentPlayer.on('playing', onFirstFrame);
+                currentPlayer.on('timeupdate', (data) => {
+                  if (data && data.seconds > 0.05) onFirstFrame();
                 });
                 if (heroMuted) {
                   currentPlayer.setMuted(true).then(() => currentPlayer.play().catch(() => {})).catch(() => {});
@@ -2297,64 +2397,145 @@
                 }
               } catch (e) {}
             }
+            iframeEl.addEventListener('load', () => {
+              if (!revealed) scheduleCleanReveal(1200);
+            }, { once: true });
           }
-          window._heroRevealTimer = setTimeout(showFromStart, 3000);
+          window._heroRevealTimer = setTimeout(revealNow, 2200);
         } else {
-          heroHoverPlayer.innerHTML = `<iframe src="${parsed.embedUrl}" class="w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${p.title}"></iframe>`;
-          heroHoverPlayer.classList.remove('opacity-0');
-          heroHoverPlayer.classList.add('opacity-100');
+          playerSlot.innerHTML = `<iframe src="${parsed.embedUrl}" class="w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${p.title}"></iframe>`;
+          playerSlot.classList.remove('opacity-0');
+          playerSlot.classList.add('opacity-100');
         }
-        if (parsed.type === 'direct' || parsed.type === 'drive') {
-          heroHoverPlayer.classList.remove('opacity-0');
-          heroHoverPlayer.classList.add('opacity-100');
-        }
-        heroHoverPlayer.classList.remove('hidden');
+        playerSlot.classList.remove('hidden');
         heroLoadedVideoId = p.id;
+        updateMuteButtonUI();
       }
 
-      if (heroStageMedia) {
-        heroStageMedia.addEventListener('mouseenter', () => {
-          heroStageMedia.classList.add('is-hover-details');
-        });
-        heroStageMedia.addEventListener('mouseleave', () => {
-          heroStageMedia.classList.remove('is-hover-details');
+      // Smooth 6-Card Real Fanned Overlap + RedSun 3D Scroll Zoom-In
+      function updateHeroDeckOnScroll() {
+        if (!heroDeckRig || !heroScrollTrack || !heroDeckStack) return;
+        const trackRect = heroScrollTrack.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const cards = Array.from(heroDeckStack.querySelectorAll('.hero-deck-card'));
+        if (!cards.length) return;
+
+        // 1) RedSun 3D perspective scroll zoom-in as the deck enters view
+        const entryRaw = (vh - trackRect.top) / (vh * 0.65);
+        const entryProg = Math.max(0, Math.min(1, entryRaw));
+        const easedEntry = 1 - Math.pow(1 - entryProg, 3);
+        const rigScale = 0.85 + easedEntry * 0.16;
+        const rigRotateX = (1 - easedEntry) * 14;
+        const rigTranslateY = (1 - easedEntry) * 30;
+        heroDeckRig.style.transform = `translate3d(0, ${rigTranslateY.toFixed(1)}px, 0) rotateX(${rigRotateX.toFixed(2)}deg) scale(${rigScale.toFixed(3)})`;
+        heroDeckRig.style.opacity = '1';
+
+        // 2) Continuous scroll progress across ALL 6 cards (0.0 -> 5.0)
+        const stickyTopOffset = window.innerWidth < 640 ? 72 : 88;
+        const stickyWrap = document.getElementById('heroZoomWrap');
+        const stickyH = stickyWrap ? stickyWrap.offsetHeight : 560;
+        const maxScroll = Math.max(1, heroScrollTrack.offsetHeight - stickyH);
+        const scrolledInside = Math.max(0, stickyTopOffset - trackRect.top);
+        const progress = Math.max(0, Math.min(5, (scrolledInside / maxScroll) * 5));
+
+        const topIdx = Math.min(5, Math.round(progress));
+        const inView = trackRect.bottom > 140 && trackRect.top < vh * 0.85;
+        heroStageInView = inView;
+
+        // Position every single one of the 6 real cards (0..5) continuously with individual 3D RedSun zoom-in + fan
+        cards.forEach((card, idx) => {
+          const delta = idx - progress; // 0 = active front; < 0 = already fanned behind; > 0 = zooming & rising from below
+          if (delta <= 0) {
+            // Active card (delta near 0) or already stacked & fanned behind (delta < 0)
+            const depth = -delta; // 0 .. 5
+            const dir = idx % 2 === 0 ? -1 : 1; // alternating left/right fan
+            const fanDeg = Math.min(12.5, depth * 3.8) * dir;
+            // Subtle zoom pop at active focus (1.02) receding cleanly as newer cards overlap it
+            const scale = Math.max(0.83, 1.02 - depth * 0.042);
+            const bright = Math.max(0.42, 1 - depth * 0.14);
+            const op = Math.max(0.32, 1 - depth * 0.13);
+            card.style.transform = `perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) rotate(${fanDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+            card.style.filter = depth > 0.05 ? `brightness(${bright.toFixed(2)})` : 'none';
+            card.style.opacity = op.toFixed(3);
+            card.style.visibility = 'visible';
+            card.style.pointerEvents = idx === topIdx ? 'auto' : 'none';
+          } else if (delta < 1) {
+            // Individual RedSun 3D zoom-in + angled rise as EACH of the 6 cards comes into focus
+            const t = 1 - delta; // 0 (entering from below) -> 1 (zoomed-in & flat on top)
+            const easeT = 1 - Math.pow(1 - t, 3);
+            const dir = idx % 2 === 0 ? -1 : 1;
+            const yPct = (1 - easeT) * 92;
+            const rotZ = (1 - easeT) * 8.5 * dir;
+            const rotX = (1 - easeT) * 16;          // 16deg tilted back -> 0deg flat
+            const sc = 0.74 + easeT * 0.28;         // dramatic 0.74 -> 1.02 zoom-in per card
+            card.style.transform = `perspective(1200px) translate3d(0, ${yPct.toFixed(2)}%, 0) rotateX(${rotX.toFixed(2)}deg) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+            card.style.filter = 'none';
+            card.style.opacity = '1';
+            card.style.visibility = t > 0.02 ? 'visible' : 'hidden';
+            card.style.pointerEvents = idx === topIdx ? 'auto' : 'none';
+          } else {
+            // Parked cleanly hidden until it's their turn to zoom in
+            const dir = idx % 2 === 0 ? -1 : 1;
+            card.style.transform = `perspective(1200px) translate3d(0, 92%, 0) rotateX(16deg) rotate(${(8.5 * dir).toFixed(1)}deg) scale(0.74)`;
+            card.style.filter = 'none';
+            card.style.opacity = '0';
+            card.style.visibility = 'hidden';
+            card.style.pointerEvents = 'none';
+          }
         });
 
-        if ('IntersectionObserver' in window) {
-          const heroAutoObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-              heroStageInView = entry.isIntersecting;
-              syncHeroAutoplay(false);
-            });
-          }, { threshold: 0.2 });
-          heroAutoObserver.observe(heroStageMedia);
+        if (inView) {
+          if (topIdx !== activeHeroIdx) {
+            activeHeroIdx = topIdx;
+          }
+          syncHeroAutoplay(false);
         } else {
-          heroStageInView = true;
-          syncHeroAutoplay(true);
+          syncHeroAutoplay(false);
         }
       }
 
-      // Hero interactive carousel controls
-      document.getElementById('heroPrevBtn').addEventListener('click', () => {
-        activeHeroIdx = (activeHeroIdx - 1 + 6) % 6;
-        renderHeroStage();
-        syncHeroAutoplay(true);
-      });
-      document.getElementById('heroNextBtn').addEventListener('click', () => {
-        activeHeroIdx = (activeHeroIdx + 1) % 6;
-        renderHeroStage();
-        syncHeroAutoplay(true);
-      });
-      document.getElementById('heroScrubber').addEventListener('click', (e) => {
-        const btn = e.target.closest('.hero-scrub-btn');
-        if (!btn) return;
-        activeHeroIdx = Number(btn.dataset.heroIdx);
-        renderHeroStage();
-        syncHeroAutoplay(true);
-      });
-      const openFeaturedProject = () => openProjectModal(PROJECTS[activeHeroIdx].id);
-      document.getElementById('heroPlayCurrentBtn').addEventListener('click', openFeaturedProject);
-      document.getElementById('heroStagePlayOverlay').addEventListener('click', openFeaturedProject);
+      updateHeroDeckOnScroll();
+      window.addEventListener('scroll', updateHeroDeckOnScroll, { passive: true });
+      window.addEventListener('resize', updateHeroDeckOnScroll);
+
+      // Delegated controls for all 6 real fanned cards
+      if (heroDeckStack) {
+        heroDeckStack.addEventListener('click', (e) => {
+          const muteBtn = e.target.closest('.hero-mute-btn');
+          if (muteBtn) {
+            e.stopPropagation();
+            heroMuted = !heroMuted;
+            applyHeroMuteState();
+            return;
+          }
+          const prevBtn = e.target.closest('.hero-prev-btn');
+          if (prevBtn) {
+            e.stopPropagation();
+            scrollToHeroChapter((activeHeroIdx - 1 + 6) % 6);
+            return;
+          }
+          const nextBtn = e.target.closest('.hero-next-btn');
+          if (nextBtn) {
+            e.stopPropagation();
+            scrollToHeroChapter((activeHeroIdx + 1) % 6);
+            return;
+          }
+          const scrubBtn = e.target.closest('.hero-scrub-btn');
+          if (scrubBtn) {
+            e.stopPropagation();
+            scrollToHeroChapter(Number(scrubBtn.dataset.heroIdx));
+            return;
+          }
+          const openBtn = e.target.closest('.hero-open-theater-btn');
+          if (openBtn) {
+            e.stopPropagation();
+            openProjectModal(openBtn.dataset.openProjectId);
+            return;
+          }
+        });
+      }
+
+
 
       // Portfolio filter buttons
       document.getElementById('filterBar').addEventListener('click', (e) => {
@@ -2480,7 +2661,7 @@
       });
 
       // Showreel modal
-      document.getElementById('openReelBtn').addEventListener('click', () => {
+      const openReelBtnEl = document.getElementById('openReelBtn'); if (openReelBtnEl) openReelBtnEl.addEventListener('click', () => {
         renderReelModal();
         document.getElementById('reelModal').classList.remove('hidden');
       });
